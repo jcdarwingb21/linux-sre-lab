@@ -1,0 +1,38 @@
+[Unit]
+Description=SRE Lab — myapp service
+Documentation=https://github.com/jcdarwingb21/linux-sre-lab
+After=network.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+User=nobody
+Group=nogroup
+
+# Path to your app — update this
+ExecStart=/usr/bin/python3 /opt/myapp/app.py
+ExecReload=/bin/kill -HUP $MAINPID
+
+# Restart policy
+Restart=on-failure
+RestartSec=5s
+
+# Watchdog — systemd restarts the service if it doesn't ping within 30s
+WatchdogSec=30s
+NotifyAccess=main
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=myapp
+
+# Security hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/log/myapp.log
+
+[Install]
+WantedBy=multi-user.target

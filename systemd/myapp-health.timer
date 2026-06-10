@@ -1,0 +1,13 @@
+[Unit]
+Description=Timer — health check myapp every 2 minutes
+
+[Timer]
+# First check 1 minute after boot
+OnBootSec=1min
+# Then every 2 minutes
+OnUnitActiveSec=2min
+# Allow up to 10s scheduling slack (reduces CPU wake-ups)
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

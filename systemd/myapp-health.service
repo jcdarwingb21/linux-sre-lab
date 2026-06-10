@@ -1,0 +1,25 @@
+[Unit]
+Description=Health check for myapp service
+After=myapp.service
+
+[Service]
+Type=oneshot
+
+# Check if myapp is running — restart it if not, log either way
+ExecStart=/bin/bash -c '\
+    if systemctl is-active --quiet myapp.service; then \
+        echo "$(date +%%Y-%%m-%%dT%%H:%%M:%%S) [OK] myapp is healthy" >> /var/log/myapp-health.log; \
+    else \
+        echo "$(date +%%Y-%%m-%%dT%%H:%%M:%%S) [WARN] myapp is DOWN — restarting" >> /var/log/myapp-health.log; \
+        systemctl restart myapp.service; \
+        sleep 3; \
+        if systemctl is-active --quiet myapp.service; then \
+            echo "$(date +%%Y-%%m-%%dT%%H:%%M:%%S) [INFO] myapp restarted successfully" >> /var/log/myapp-health.log; \
+        else \
+            echo "$(date +%%Y-%%m-%%dT%%H:%%M:%%S) [ERROR] myapp failed to restart" >> /var/log/myapp-health.log; \
+        fi \
+    fi'
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=myapp-health
